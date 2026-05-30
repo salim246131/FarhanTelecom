@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>হিসাব কিতাব</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOCK -->
+<div id="lockScreen">
+  <div class="lock-name" id="lockName">হিসাব কিতাব</div>
+  <div class="lock-sub">পিন দিয়ে প্রবেশ করুন</div>
+  <div class="lock-dots" id="lockDots">
+    <div class="lock-dot"></div><div class="lock-dot"></div>
+    <div class="lock-dot"></div><div class="lock-dot"></div>
+  </div>
+  <div class="lock-msg" id="lockMsg"></div>
+  <div class="numpad">
+    <button class="np-btn" onclick="np('1')">১</button>
+    <button class="np-btn" onclick="np('2')">২</button>
+    <button class="np-btn" onclick="np('3')">৩</button>
+    <button class="np-btn" onclick="np('4')">৪</button>
+    <button class="np-btn" onclick="np('5')">৫</button>
+    <button class="np-btn" onclick="np('6')">৬</button>
+    <button class="np-btn" onclick="np('7')">৭</button>
+    <button class="np-btn" onclick="np('8')">৮</button>
+    <button class="np-btn" onclick="np('9')">৯</button>
+    <button class="np-btn del" onclick="np('0a')">০</button>
+    <button class="np-btn" onclick="np('0b')">০</button>
+    <button class="np-btn del" onclick="npDel()">⌫</button>
+  </div>
+  <button class="fp-btn" onclick="tryFP()">👆 ফিঙ্গারপ্রিন্ট</button>
+  <button class="no-pin-btn" id="noPinBtn" onclick="unlock()">পিন নেই? সরাসরি প্রবেশ</button>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-left">
+      <div class="app-name unset" id="appNameEl" onclick="goPage('settings')">নাম যুক্ত করুন</div>
+      <div class="date-line1" id="dateLine1"></div>
+      <div class="date-line2" id="dateLine2"></div>
+    </div>
+    <div class="header-right">
+      <div class="profile-pic" id="profilePicEl" onclick="goPage('settings')">👤</div>
+      <div class="digital-clock" id="clockEl">00:00:00</div>
+    </div>
+  </div>
+  <div class="top-tabs" id="topTabsHome">
+    <button class="top-tab active" onclick="showSub('home','sp-joma',this)">💰 জমা-খরচ</button>
+    <button class="top-tab" onclick="showSub('home','sp-bankwallet',this)">🏧 ব্যাংক ওয়ালেট</button>
+    <button class="top-tab" onclick="showSub('home','sp-shonchoy',this)">📊 সঞ্চয়</button>
+    <button class="top-tab" onclick="showSub('home','sp-loan',this)">🤝 নিয়েছি/দিয়েছি</button>
+  </div>
+  <div class="top-tabs" id="topTabsWallet" style="display:none">
+    <button class="top-tab active" onclick="showSub('wallet','sw-summary',this)">📋 সামারি</button>
+    <button class="top-tab" onclick="showSub('wallet','sw-wallets',this)">👛 ওয়ালেট</button>
+    <button class="top-tab" onclick="showSub('wallet','sw-shonchoy',this)">💰 সঞ্চয়</button>
+    <button class="top-tab" onclick="showSub('wallet','sw-loan',this)">🤝 ঋণ</button>
+  </div>
+  <div class="top-tabs" id="topTabsSettings" style="display:none">
+    <button class="top-tab active" onclick="showSub('settings','ss-profile',this)">👤 প্রোফাইল</button>
+    <button class="top-tab" onclick="showSub('settings','ss-security',this)">🔐 সিকিউরিটি</button>
+    <button class="top-tab" onclick="showSub('settings','ss-theme',this)">🎨 থিম</button>
+    <button class="top-tab" onclick="showSub('settings','ss-help',this)">📖 সহায়িকা</button>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <!-- জমা-খরচ -->
+  <div class="subpage active" id="sp-joma">
+    <div class="month-nav">
+      <button onclick="changeMonth(-1)">‹</button>
+      <span id="monthLabel">—</span>
+      <button onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card dc-1"><div class="dc-label" id="lbl1">📈 মোট আয়</div><div class="dc-amount" id="d-income">০ ৳</div><div class="dc-sub">চলতি মাস</div></div>
+      <div class="dash-card dc-2"><div class="dc-label" id="lbl2">🏦 মোট জমা</div><div class="dc-amount" id="d-joma">০ ৳</div><div class="dc-sub">সব মিলিয়ে</div></div>
+      <div class="dash-card dc-3"><div class="dc-label" id="lbl3">💵 নগদ (হাতে)</div><div class="dc-amount" id="d-nogod">০ ৳</div><div class="dc-sub">হাতে আছে</div></div>
+      <div class="dash-card dc-4"><div class="dc-label" id="lbl4">📉 মোট ব্যয়</div><div class="dc-amount" id="d-expense">০ ৳</div><div class="dc-sub">চলতি মাস</div></div>
+      <div class="dash-card dc-5"><div class="dc-label" id="lbl5">🏠 ঘরোয়া ব্যাংক</div><div class="dc-amount" id="d-ghoroiya">০ ৳</div><div class="dc-sub">বাড়িতে জমা</div></div>
+      <div class="dash-card dc-6"><div class="dc-label" id="lbl6">🏧 ব্যাংক ওয়ালেট</div><div class="dc-amount" id="d-bankwallet">০ ৳</div><div class="dc-sub">সব ওয়ালেট</div></div>
+      <div class="dash-full">
+        <div class="dash-full-side"><div class="dc-label">নিবো (পাওনা)</div><div class="dc-amount" id="d-nibo">০ ৳</div></div>
+        <div style="color:var(--muted);font-size:1.4rem">⇌</div>
+        <div class="dash-full-side"><div class="dc-label">দিবো (দেনা)</div><div class="dc-amount" id="d-dibo">০ ৳</div></div>
+      </div>
+    </div>
+    <div class="sec-title">সাম্প্রতিক লেনদেন <button class="see-all" onclick="showSub('home','sp-bankwallet',document.querySelectorAll('#topTabsHome .top-tab')[1])">সব দেখুন ›</button></div>
+    <div class="tx-list" id="recentTx"></div>
+    <div class="sec-title" style="margin-top:14px">আজকের লেনদেন</div>
+    <div class="tx-list" id="todayTx"></div>
+  </div>
+  <!-- ব্যাংক ওয়ালেট বিস্তারিত -->
+  <div class="subpage" id="sp-bankwallet">
+    <div class="sec-title">ব্যাংক ওয়ালেট — বিস্তারিত লেনদেন</div>
+    <div class="tx-list" id="bankWalletTx"></div>
+  </div>
+  <!-- সঞ্চয় -->
+  <div class="subpage" id="sp-shonchoy">
+    <div class="sec-title">সঞ্চয় / বিনিয়োগ <button class="add-btn" onclick="openAddShonchoy()">+</button></div>
+    <div id="spShonchoyList"></div>
+  </div>
+  <!-- নিয়েছি/দিয়েছি -->
+  <div class="subpage" id="sp-loan">
+    <div class="sec-title">নিয়েছি <button class="add-btn" onclick="openLoan('taken')">+</button></div>
+    <div id="spLoanTaken"></div>
+    <div class="sec-title" style="margin-top:14px">দিয়েছি <button class="add-btn" onclick="openLoan('given')">+</button></div>
+    <div id="spLoanGiven"></div>
+  </div>
+</div>
+
+<!-- WALLET PAGE -->
+<div class="page" id="page-wallet">
+  <div class="subpage active" id="sw-summary">
+    <div class="sum-card">
+      <div class="s-row"><span class="s-label">📈 মোট আয় (মাস)</span><span class="s-val" id="ws-income" style="color:var(--primary)">০ ৳</span></div>
+      <div class="s-row"><span class="s-label">📉 মোট ব্যয় (মাস)</span><span class="s-val" id="ws-expense" style="color:var(--red)">০ ৳</span></div>
+      <div class="s-row"><span class="s-label">💵 নগদ ক্যাশ</span><span class="s-val" id="ws-nogod" style="color:var(--yellow)">০ ৳</span></div>
+      <div class="s-row"><span class="s-label">🏠 ঘরোয়া ব্যাংক</span><span class="s-val" id="ws-ghoroiya" style="color:var(--purple)">০ ৳</span></div>
+      <div class="s-row"><span class="s-label">🏧 ব্যাংক ওয়ালেট</span><span class="s-val" id="ws-bank" style="color:var(--blue)">০ ৳</span></div>
+      <div class="s-row"><span class="s-label">📊 সঞ্চয়</span><span class="s-val" id="ws-shonchoy" style="color:var(--teal)">০ ৳</span></div>
+      <div class="s-row"><span class="s-label">💎 মোট সম্পদ</span><span class="s-val" id="ws-total" style="color:var(--primary)">০ ৳</span></div>
+    </div>
+  </div>
+  <div class="subpage" id="sw-wallets">
+    <div class="sec-title">ওয়ালেট <button class="add-btn" onclick="openAddWallet()">+</button></div>
+    <div id="swWalletList"></div>
+  </div>
+  <div class="subpage" id="sw-shonchoy">
+    <div class="sec-title">সঞ্চয় <button class="add-btn" onclick="openAddShonchoy()">+</button></div>
+    <div id="swShonchoyList"></div>
+  </div>
+  <div class="subpage" id="sw-loan">
+    <div class="sec-title">নিয়েছি <button class="add-btn" onclick="openLoan('taken')">+</button></div>
+    <div id="swLoanTaken"></div>
+    <div class="sec-title" style="margin-top:14px">দিয়েছি <button class="add-btn" onclick="openLoan('given')">+</button></div>
+    <div id="swLoanGiven"></div>
+  </div>
+</div>
+
+<!-- CONVERTER PAGE -->
+<div class="page" id="page-converter">
+  <div class="conv-grid">
+    <div class="conv-icon active" id="ci-calc" onclick="switchConv('calc')"><div class="ci-emoji">🧮</div><div class="ci-label">ক্যালকুলেটর</div></div>
+    <div class="conv-icon" id="ci-time" onclick="switchConv('time')"><div class="ci-emoji">⏱️</div><div class="ci-label">টাইম</div></div>
+    <div class="conv-icon" id="ci-currency" onclick="switchConv('currency')"><div class="ci-emoji">💱</div><div class="ci-label">মুদ্রা</div></div>
+    <div class="conv-icon" id="ci-age" onclick="switchConv('age')"><div class="ci-emoji">🎂</div><div class="ci-label">বয়স/দিন</div></div>
+    <div class="conv-icon" id="ci-zakat" onclick="switchConv('zakat')"><div class="ci-emoji">🌙</div><div class="ci-label">যাকাত</div></div>
+  </div>
+  <!-- Calculator -->
+  <div class="conv-content active" id="cc-calc">
+    <div class="calc-display">
+      <div class="calc-expr" id="calcExpr"></div>
+      <div class="calc-result" id="calcResult">০</div>
+    </div>
+    <div class="calc-grid">
+      <button class="calc-btn clr" onclick="cf('AC')">AC</button>
+      <button class="calc-btn op" onclick="cf('%')">%</button>
+      <button class="calc-btn op" onclick="cf('del')">⌫</button>
+      <button class="calc-btn op" onclick="cf('/')">÷</button>
+      <button class="calc-btn" onclick="cf('7')">৭</button>
+      <button class="calc-btn" onclick="cf('8')">৮</button>
+      <button class="calc-btn" onclick="cf('9')">৯</button>
+      <button class="calc-btn op" onclick="cf('*')">×</button>
+      <button class="calc-btn" onclick="cf('4')">৪</button>
+      <button class="calc-btn" onclick="cf('5')">৫</button>
+      <button class="calc-btn" onclick="cf('6')">৬</button>
+      <button class="calc-btn op" onclick="cf('-')">−</button>
+      <button class="calc-btn" onclick="cf('1')">১</button>
+      <button class="calc-btn" onclick="cf('2')">২</button>
+      <button class="calc-btn" onclick="cf('3')">৩</button>
+      <button class="calc-btn op" onclick="cf('+')">+</button>
+      <button class="calc-btn span2" onclick="cf('0')">০</button>
+      <button class="calc-btn" onclick="cf('.')">.</button>
+      <button class="calc-btn eq" onclick="cf('=')">=</button>
+    </div>
+    <div class="sec-title" style="margin-top:14px">সংরক্ষিত হিসাব (সর্বোচ্চ ৫০টি)</div>
+    <div id="calcHistoryList"></div>
+  </div>
+  <!-- Time -->
+  <div class="conv-content" id="cc-time">
+    <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);">
+      <div class="fg"><label>শুরুর সময়</label><input type="time" id="t1"></div>
+      <div class="fg"><label>শেষের সময়</label><input type="time" id="t2"></div>
+      <button class="sub-btn" onclick="calcTime()">হিসাব করুন</button>
+      <div id="timeResult" style="margin-top:12px;font-size:1.1rem;font-weight:700;color:var(--primary);text-align:center;min-height:24px;"></div>
+    </div>
+  </div>
+  <!-- Currency -->
+  <div class="conv-content" id="cc-currency">
+    <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);">
+      <div class="fg"><label>পরিমাণ</label><input type="number" id="curAmt" placeholder="০" inputmode="decimal"></div>
+      <div class="fg"><label>মুদ্রা নির্বাচন করুন</label>
+        <select id="curFrom">
+          <option value="USD">🇺🇸 US Dollar (USD)</option>
+          <option value="SAR">🇸🇦 Saudi Riyal (SAR)</option>
+          <option value="AED">🇦🇪 UAE Dirham (AED)</option>
+          <option value="EUR">🇪🇺 Euro (EUR)</option>
+          <option value="GBP">🇬🇧 British Pound (GBP)</option>
+          <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+          <option value="MYR">🇲🇾 Malaysian Ringgit (MYR)</option>
+          <option value="SGD">🇸🇬 Singapore Dollar (SGD)</option>
+          <option value="QAR">🇶🇦 Qatari Riyal (QAR)</option>
+          <option value="KWD">🇰🇼 Kuwaiti Dinar (KWD)</option>
+        </select>
+      </div>
+      <button class="sub-btn" onclick="convertCurrency()">বাংলাদেশি টাকায় দেখুন</button>
+      <div id="currencyResult" style="margin-top:12px;font-size:1.1rem;font-weight:700;color:var(--primary);text-align:center;min-height:24px;"></div>
+      <div style="font-size:.68rem;color:var(--muted);text-align:center;margin-top:6px;">নেট থাকলে লাইভ রেট, না থাকলে আনুমানিক রেট।</div>
+    </div>
+  </div>
+  <!-- Age -->
+  <div class="conv-content" id="cc-age">
+    <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);margin-bottom:12px;">
+      <div class="fg"><label>শুরুর তারিখ</label><input type="date" id="ageD1"></div>
+      <div class="fg"><label>শেষের তারিখ (ফাঁকা = আজ)</label><input type="date" id="ageD2"></div>
+      <div class="fg"><label>নাম/বিবরণ (সংরক্ষণের জন্য)</label><input type="text" id="ageNote" placeholder="যেমন: আমার বয়স"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="sub-btn" onclick="calcAge(false)" style="flex:1">হিসাব করুন</button>
+        <button class="sub-btn" onclick="calcAge(true)" style="flex:1;background:var(--blue)">সংরক্ষণ করুন</button>
+      </div>
+      <div id="ageResult" style="margin-top:12px;font-size:.95rem;font-weight:700;color:var(--primary);text-align:center;line-height:1.8;min-height:24px;"></div>
+    </div>
+    <div class="sec-title">সংরক্ষিত হিসাব</div>
+    <div id="ageHistoryList"></div>
+  </div>
+  <!-- Zakat -->
+  <div class="conv-content" id="cc-zakat">
+    <div class="zakat-card">
+      <div style="font-size:.82rem;color:var(--muted);text-align:center;">মোট যাকাতযোগ্য সম্পদ</div>
+      <div class="zakat-amount" id="zakatTotal">০ ৳</div>
+      <div class="zakat-sub">নগদ + ব্যাংক ওয়ালেট + সঞ্চয়</div>
+      <div style="margin-top:12px;text-align:center;">
+        <div style="font-size:.75rem;color:var(--muted);">যাকাতের পরিমাণ (২.৫%)</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--yellow);margin:4px 0;" id="zakatAmount">০ ৳</div>
+      </div>
+      <div style="margin-top:10px;background:var(--card2);border-radius:10px;padding:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;">
+          <span style="color:var(--muted);">পরিশোধিত</span>
+          <span style="color:var(--primary);font-weight:700;" id="zakatPaid">০ ৳</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-top:6px;">
+          <span style="color:var(--muted);">বাকি আছে</span>
+          <span style="color:var(--red);font-weight:700;" id="zakatRemaining">০ ৳</span>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label>আংশিক পরিশোধ করুন (৳)</label><input type="number" id="zakatPayAmt" placeholder="০" inputmode="decimal"></div>
+    <div class="fg"><label>কোন ওয়ালেট থেকে?</label><select id="zakatPayWallet"></select></div>
+    <button class="sub-btn" onclick="payZakat()">✓ যাকাত পরিশোধ করুন</button>
+    <button class="sub-btn" onclick="resetZakat()" style="background:var(--card2);color:var(--muted);margin-top:8px;">🔄 নতুন বছর শুরু করুন</button>
+    <div class="sec-title" style="margin-top:14px">পরিশোধের ইতিহাস</div>
+    <div id="zakatHistory"></div>
+  </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div class="page" id="page-settings">
+  <!-- প্রোফাইল -->
+  <div class="subpage active" id="ss-profile">
+    <div class="set-section">
+      <div class="set-sec-title">প্রোফাইল</div>
+      <div class="set-item" onclick="openMini('nameModal')"><div class="si-icon">✏️</div><div class="si-content"><div class="si-label">নাম পরিবর্তন</div><div class="si-sub" id="nameSubEl">নাম দেওয়া হয়নি</div></div><div class="si-arrow">›</div></div>
+      <div class="set-item" onclick="document.getElementById('photoInput').click()"><div class="si-icon">📷</div><div class="si-content"><div class="si-label">ছবি পরিবর্তন</div><div class="si-sub">প্রোফাইল ছবি</div></div><div class="si-arrow">›</div></div>
+    </div>
+    <div class="set-section">
+      <div class="set-sec-title">ড্যাশবোর্ড কার্ডের নাম</div>
+      <div class="set-item" onclick="editLbl(0)"><div class="si-icon">📈</div><div class="si-content"><div class="si-label" id="lbl1s">মোট আয়</div><div class="si-sub">১ম কার্ড</div></div><div class="si-arrow">›</div></div>
+      <div class="set-item" onclick="editLbl(1)"><div class="si-icon">🏦</div><div class="si-content"><div class="si-label" id="lbl2s">মোট জমা</div><div class="si-sub">২য় কার্ড</div></div><div class="si-arrow">›</div></div>
+      <div class="set-item" onclick="editLbl(2)"><div class="si-icon">💵</div><div class="si-content"><div class="si-label" id="lbl3s">নগদ (হাতে)</div><div class="si-sub">৩য় কার্ড</div></div><div class="si-arrow">›</div></div>
+      <div class="set-item" onclick="editLbl(3)"><div class="si-icon">📉</div><div class="si-content"><div class="si-label" id="lbl4s">মোট ব্যয়</div><div class="si-sub">৪র্থ কার্ড</div></div><div class="si-arrow">›</div></div>
+      <div class="set-item" onclick="editLbl(4)"><div class="si-icon">🏠</div><div class="si-content"><div class="si-label" id="lbl5s">ঘরোয়া ব্যাংক</div><div class="si-sub">৫ম কার্ড</div></div><div class="si-arrow">›</div></div>
+      <div class="set-item" onclick="editLbl(5)"><div class="si-icon">🏧</div><div class="si-content"><div class="si-label" id="lbl6s">ব্যাংক ওয়ালেট</div><div class="si-sub">৬ষ্ঠ কার্ড</div></div><div class="si-arrow">›</div></div>
+    </div>
+    <div class="set-section">
+      <div class="set-sec-title">ক্যাটাগরি</div>
+      <div class="set-item" onclick="openCatMgr('income')"><div class="si-icon">📈</div><div class="si-content"><div class="si-label">আয়ের উৎস</div><div class="si-sub">যোগ/বাদ দিন</div></div><div class="si-arrow">›</div></div>
+      <div class="set-item" onclick="openCatMgr('expense')"><div class="si-icon">📉</div><div class="si-content"><div class="si-label">খরচের খাত</div><div class="si-sub">যোগ/বাদ দিন</div></div><div class="si-arrow">›</div></div>
+    </div>
+    <div class="set-section">
+      <div class="set-sec-title">ডেটা</div>
+      <div class="set-item" onclick="clearAllData()"><div class="si-icon">🗑️</div><div class="si-content"><div class="si-label">সব ডেটা মুছুন</div><div class="si-sub">সকল হিসাব মুছে যাবে</div></div><div class="si-arrow">›</div></div>
+    </div>
+  </div>
+  <!-- সিকিউরিটি -->
+  <div class="subpage" id="ss-security">
+    <div class="set-section">
+      <div class="set-sec-title">পিন</div>
+      <div class="set-item" onclick="openMini('pinModal')"><div class="si-icon">🔐</div><div class="si-content"><div class="si-label">পিন সেট/পরিবর্তন</div><div class="si-sub" id="pinSubEl">পিন সেট করুন</div></div><div class="si-arrow">›</div></div>
+      <div class="set-item" onclick="removePin()"><div class="si-icon">🔓</div><div class="si-content"><div class="si-label">পিন মুছুন</div><div class="si-sub">লক ছাড়া ব্যবহার</div></div><div class="si-arrow">›</div></div>
+    </div>
+    <div class="set-section">
+      <div class="set-sec-title">আরবি তারিখ</div>
+      <div class="set-item" onclick="openMini('hijriModal')"><div class="si-icon">🗓️</div><div class="si-content"><div class="si-label">আরবি তারিখ এডজাস্ট</div><div class="si-sub" id="hijriSubEl">±০ দিন</div></div><div class="si-arrow">›</div></div>
+    </div>
+  </div>
+  <!-- থিম -->
+  <div class="subpage" id="ss-theme">
+    <div class="set-section">
+      <div class="set-sec-title">ফন্ট</div>
+      <div class="set-item" onclick="setFont('SolaimanLipi')"><div class="si-icon">🔤</div><div class="si-content"><div class="si-label">SolaimanLipi</div><div class="si-sub">ডিফল্ট</div></div></div>
+      <div class="set-item" onclick="setFont('Hind Siliguri')"><div class="si-icon">🔤</div><div class="si-content"><div class="si-label">Hind Siliguri</div><div class="si-sub">বিকল্প</div></div></div>
+    </div>
+    <div class="set-section">
+      <div class="set-sec-title">থিম কালার</div>
+      <div class="color-swatches">
+        <div class="swatch" style="background:#1db954" onclick="setColor('#1db954','#158f3d')"></div>
+        <div class="swatch" style="background:#3498db" onclick="setColor('#3498db','#2176ae')"></div>
+        <div class="swatch" style="background:#e74c3c" onclick="setColor('#e74c3c','#c0392b')"></div>
+        <div class="swatch" style="background:#f39c12" onclick="setColor('#f39c12','#d68910')"></div>
+        <div class="swatch" style="background:#9b59b6" onclick="setColor('#9b59b6','#7d3c98')"></div>
+        <div class="swatch" style="background:#1abc9c" onclick="setColor('#1abc9c','#148f77')"></div>
+        <div class="swatch" style="background:#e67e22" onclick="setColor('#e67e22','#ca6f1e')"></div>
+      </div>
+    </div>
+  </div>
+  <!-- সহায়িকা -->
+  <div class="subpage" id="ss-help">
+    <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);">
+      <div style="color:var(--primary);font-weight:700;margin-bottom:12px;">📖 সহায়িকা</div>
+      <div id="helpContent" style="font-size:.85rem;line-height:1.9;color:var(--muted);">
+        সহায়িকার বিস্তারিত তথ্য শীঘ্রই যোগ করা হবে।<br>
+        আপনি যখন লিখে দেবেন, তখন এখানে সুন্দরভাবে সাজিয়ে দেওয়া হবে।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openAddTx()">＋</button>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-home" onclick="goPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">হোম</div></div>
+  <div class="nav-item" id="nav-wallet" onclick="goPage('wallet')"><div class="nav-icon">👛</div><div class="nav-label">ওয়ালেট</div></div>
+  <div class="nav-item" id="nav-converter" onclick="goPage('converter')"><div class="nav-icon">🔄</div><div class="nav-label">কনভার্টার</div></div>
+  <div class="nav-item" id="nav-settings" onclick="goPage('settings')"><div class="nav-icon">⚙️</div><div class="nav-label">সেটিংস</div></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="txModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="close-btn" onclick="closeMod('txModal')">✕</button>
+    <h2>নতুন লেনদেন</h2>
+    <div class="m-tabs">
+      <button class="m-tab income active" onclick="setTT('income',this)">📈 আয়</button>
+      <button class="m-tab expense" onclick="setTT('expense',this)">📉 খরচ</button>
+      <button class="m-tab transfer" onclick="setTT('transfer',this)">🔄 ট্রান্সফার</button>
+    </div>
+    <div class="fg"><label>পরিমাণ (৳)</label><input type="number" id="txAmt" placeholder="০.০০" inputmode="decimal"></div>
+    <div class="fg"><label>ওয়ালেট</label><select id="txWallet"></select></div>
+    <div class="fg" id="txToWG" style="display:none"><label>যে ওয়ালেটে যাবে</label><select id="txToWallet"></select></div>
+    <div class="fg" id="txCatG"><label>ক্যাটাগরি</label><select id="txCat"></select></div>
+    <div class="fg"><label>বিবরণ (ঐচ্ছিক)</label><input type="text" id="txNote" placeholder="কী জন্য?"></div>
+    <div class="fg"><label>তারিখ</label><input type="date" id="txDate"></div>
+    <button class="sub-btn" onclick="saveTx()">✓ সংরক্ষণ করুন</button>
+  </div>
+</div>
+
+<div class="mini-overlay" id="nameModal"><div class="mini-modal"><h3>✏️ নাম পরিবর্তন</h3><div class="fg"><label>নাম</label><input type="text" id="nameInput" placeholder="ফারহান টেলিকম"></div><div class="mini-btns"><button class="mini-cancel" onclick="closeMini('nameModal')">বাতিল</button><button class="mini-ok" onclick="saveName()">সংরক্ষণ</button></div></div></div>
+
+<div class="mini-overlay" id="pinModal"><div class="mini-modal"><h3>🔐 পিন সেট করুন</h3><div class="fg"><label>নতুন পিন (৪ সংখ্যা)</label><input type="password" id="pinIn1" maxlength="4" inputmode="numeric" placeholder="••••"></div><div class="fg"><label>পিন আবার দিন</label><input type="password" id="pinIn2" maxlength="4" inputmode="numeric" placeholder="••••"></div><div class="mini-btns"><button class="mini-cancel" onclick="closeMini('pinModal')">বাতিল</button><button class="mini-ok" onclick="savePin()">সংরক্ষণ</button></div></div></div>
+
+<div class="mini-overlay" id="walletModal"><div class="mini-modal"><h3>👛 নতুন ওয়ালেট</h3><div class="fg"><label>নাম</label><input type="text" id="nwName" placeholder="বিকাশ"></div><div class="fg"><label>আইকন</label><select id="nwIcon"><option value="📱">📱 মোবাইল ব্যাংকিং</option><option value="🏦">🏦 ব্যাংক</option><option value="💵">💵 নগদ</option><option value="💳">💳 কার্ড</option><option value="🔌">🔌 রিচার্জ</option><option value="💰">💰 অন্যান্য</option></select></div><div class="fg"><label>প্রারম্ভিক ব্যালেন্স (৳)</label><input type="number" id="nwBal" placeholder="০" inputmode="decimal"></div><div class="mini-btns"><button class="mini-cancel" onclick="closeMini('walletModal')">বাতিল</button><button class="mini-ok" onclick="saveWallet()">সংরক্ষণ</button></div></div></div>
+
+<div class="mini-overlay" id="shonchoyModal"><div class="mini-modal"><h3>💰 নতুন সঞ্চয়</h3><div class="fg"><label>নাম</label><input type="text" id="nsName" placeholder="DPS, সমিতি..."></div><div class="fg"><label>ধরন</label><select id="nsType"><option value="normal">সাধারণ সঞ্চয়</option><option value="somiti">সমিতি</option></select></div><div class="fg"><label>আইকন</label><select id="nsIcon"><option value="🏦">🏦 ব্যাংক ডিপোজিট</option><option value="📈">📈 বিনিয়োগ</option><option value="🏠">🏠 জমি/সম্পদ</option><option value="🤝">🤝 সমিতি</option><option value="💰">💰 অন্যান্য</option></select></div><div class="fg"><label>বর্তমান পরিমাণ (৳)</label><input type="number" id="nsBal" placeholder="০" inputmode="decimal"></div><div class="mini-btns"><button class="mini-cancel" onclick="closeMini('shonchoyModal')">বাতিল</button><button class="mini-ok" onclick="saveShonchoy()">সংরক্ষণ</button></div></div></div>
+
+<div class="mini-overlay" id="loanModal"><div class="mini-modal"><h3 id="loanTitle">📥 ঋণ</h3><input type="hidden" id="loanType"><div class="fg"><label id="loanPersonLbl">কার কাছ থেকে?</label><input type="text" id="loanPerson" placeholder="নাম"></div><div class="fg"><label>পরিমাণ (৳)</label><input type="number" id="loanAmt" placeholder="০" inputmode="decimal"></div><div class="fg"><label>কারণ</label><input type="text" id="loanNote" placeholder="কী জন্য?"></div><div class="fg"><label>তারিখ</label><input type="date" id="loanDate"></div><div class="mini-btns"><button class="mini-cancel" onclick="closeMini('loanModal')">বাতিল</button><button class="mini-ok" onclick="saveLoan()">সংরক্ষণ</button></div></div></div>
+
+<div class="mini-overlay" id="hijriModal"><div class="mini-modal"><h3>🗓️ আরবি তারিখ এডজাস্ট</h3><div class="fg"><label>দিন যোগ/বিয়োগ (-৩ থেকে +৩)</label><input type="number" id="hijriAdj" min="-3" max="3" value="0"></div><div class="mini-btns"><button class="mini-cancel" onclick="closeMini('hijriModal')">বাতিল</button><button class="mini-ok" onclick="saveHijri()">সংরক্ষণ</button></div></div></div>
+
+<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+
+<script>
+// ===== DATA =====
+let D = JSON.parse(localStorage.getItem('hk4')||'null') || {
+  name:'', photo:'', pin:'', hijriAdj:0,
+  cardLabels:['মোট আয়','মোট জমা','নগদ (হাতে)','মোট ব্যয়','ঘরোয়া ব্যাংক','ব্যাংক ওয়ালেট'],
+  wallets:[
+    {id:1,name:'বিকাশ',icon:'📱',balance:0,type:'wallet'},
+    {id:2,name:'বিকাশ এজেন্ট',icon:'📱',balance:0,type:'wallet'},
+    {id:3,name:'নগদ',icon:'📱',balance:0,type:'wallet'},
+    {id:4,name:'সেলফিন',icon:'💳',balance:0,type:'wallet'},
+    {id:5,name:'IBBL',icon:'🏦',balance:0,type:'wallet'},
+    {id:6,name:'ডাচ বাংলা',icon:'🏦',balance:0,type:'wallet'},
+    {id:7,name:'উপায়',icon:'📱',balance:0,type:'wallet'},
+    {id:8,name:'ব্রিলিয়ান্ট',icon:'📱',balance:0,type:'wallet'},
+    {id:9,name:'রিচার্জ অ্যাপ',icon:'🔌',balance:0,type:'wallet'},
+    {id:10,name:'নগদ ক্যাশ',icon:'💵',balance:0,type:'nogod'},
+    {id:11,name:'ঘরোয়া ব্যাংক',icon:'🏠',balance:0,type:'ghoroiya'},
+  ],
+  shonchoy:[],
+  cats:{
+    income:[{id:1,name:'বেতন',icon:'💼'},{id:2,name:'ব্যবসা',icon:'🏪'},{id:3,name:'কৃষি',icon:'🌾'},{id:4,name:'অন্যান্য',icon:'💰'}],
+    expense:[{id:1,name:'খাবার',icon:'🍚'},{id:2,name:'যাতায়াত',icon:'🚌'},{id:3,name:'স্বাস্থ্য',icon:'💊'},{id:4,name:'শিক্ষা',icon:'📚'},{id:5,name:'পোশাক',icon:'👕'},{id:6,name:'বিল',icon:'🔌'},{id:7,name:'অন্যান্য',icon:'📦'}]
+  },
+  transactions:[],
+  loans:{taken:[],given:[]},
+  calcHistory:[],
+  ageHistory:[],
+  zakat:{paid:0,history:[],year:new Date().getFullYear()}
+};
+function save(){localStorage.setItem('hk4',JSON.stringify(D));}
+
+// ===== DATE/TIME =====
+const BNM=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const BND=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+function toBN(n){return String(n).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]);}
+function getHijri(){
+  try{
+    const now=new Date();now.setDate(now.getDate()+(D.hijriAdj||0));
+    return new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(now);
+  }catch(e){return '';}
+}
+function setHeaderDate(){
+  const now=new Date();
+  document.getElementById('dateLine1').textContent=toBN(now.getDate())+' '+BNM[now.getMonth()]+' '+toBN(now.getFullYear())+' | '+BND[now.getDay()];
+  document.getElementById('dateLine2').textContent=getHijri();
+}
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clockEl').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+}
+
+let curMonth=new Date().getMonth(),curYear=new Date().getFullYear();
+function changeMonth(d){
+  curMonth+=d;
+  if(curMonth>11){curMonth=0;curYear++;}
+  if(curMonth<0){curMonth=11;curYear--;}
+  document.getElementById('monthLabel').textContent=BNM[curMonth]+' '+toBN(curYear);
+  renderAll();
+}
+
+// ===== LOCK =====
+let pinEntry='';
+function initLock(){
+  if(!D.pin){unlock();return;}
+  document.getElementById('lockScreen').style.display='flex';
+  document.getElementById('noPinBtn').style.display='none';
+  document.getElementById('lockName').textContent=D.name||'হিসাব কিতাব';
+}
+function np(n){if(n==='0a'||n==='0b')n='0';if(pinEntry.length>=4)return;pinEntry+=n;updDots();if(pinEntry.length===4)chkPin();}
+function npDel(){pinEntry=pinEntry.slice(0,-1);updDots();}
+function updDots(err=false){document.querySelectorAll('.lock-dot').forEach((d,i)=>{d.className='lock-dot';if(i<pinEntry.length)d.classList.add(err?'error':'filled');});}
+function chkPin(){if(pinEntry===D.pin){unlock();}else{updDots(true);const m=document.getElementById('lockMsg');m.textContent='ভুল পিন!';m.className='lock-msg err';setTimeout(()=>{pinEntry='';updDots();m.textContent='';m.className='lock-msg';},1200);}}
+async function tryFP(){
+  if(!window.PublicKeyCredential){alert('ফিঙ্গারপ্রিন্ট সাপোর্ট নেই');return;}
+  try{await navigator.credentials.get({publicKey:{challenge:new Uint8Array(32),rpId:location.hostname,allowCredentials:[],userVerification:'required',timeout:30000}});unlock();}
+  catch(e){if(e.name!=='NotAllowedError')alert('ফিঙ্গারপ্রিন্ট যাচাই ব্যর্থ');}
+}
+function unlock(){document.getElementById('lockScreen').style.display='none';renderAll();}
+
+// ===== PAGES =====
+const tabMap={home:'topTabsHome',wallet:'topTabsWallet',converter:null,settings:'topTabsSettings'};
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navEl=document.getElementById('nav-'+name);if(navEl)navEl.classList.add('active');
+  Object.values(tabMap).filter(Boolean).forEach(t=>{const el=document.getElementById(t);if(el)el.style.display='none';});
+  if(tabMap[name]){const el=document.getElementById(tabMap[name]);if(el)el.style.display='flex';}
+  renderAll();
+}
+function showSub(page,spId,tabEl){
+  const pg=document.getElementById('page-'+page);
+  pg.querySelectorAll('.subpage').forEach(s=>s.classList.remove('active'));
+  document.getElementById(spId).classList.add('active');
+  if(tabEl){tabEl.closest('.top-tabs').querySelectorAll('.top-tab').forEach(t=>t.classList.remove('active'));tabEl.classList.add('active');}
+}
+function switchConv(name){
+  document.querySelectorAll('.conv-icon').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.conv-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('ci-'+name).classList.add('active');
+  document.getElementById('cc-'+name).classList.add('active');
+  if(name==='zakat')renderZakat();
+}
+
+// ===== RENDER =====
+function fmt(n){return (n<0?'-':'')+Math.abs(n).toLocaleString('en-IN')+' ৳';}
+function getMonthTx(){return D.transactions.filter(t=>{const d=new Date(t.date);return d.getMonth()===curMonth&&d.getFullYear()===curYear;}).sort((a,b)=>new Date(b.date)-new Date(a.date));}
+function getTodayTx(){const today=new Date().toISOString().split('T')[0];return D.transactions.filter(t=>t.date===today).sort((a,b)=>b.id-a.id);}
+
+function renderAll(){
+  renderHeader();renderDash();renderTx();renderWallets();renderShonchoy();renderLoans();renderWalletSummary();renderCardLabels();fillZakatWallet();
+}
+
+function renderHeader(){
+  const el=document.getElementById('appNameEl');
+  if(D.name){el.textContent=D.name;el.className='app-name';}else{el.textContent='নাম যুক্ত করুন';el.className='app-name unset';}
+  document.getElementById('nameSubEl').textContent=D.name||'নাম দেওয়া হয়নি';
+  document.getElementById('pinSubEl').textContent=D.pin?'পিন সেট আছে ✓':'পিন সেট করুন';
+  document.getElementById('hijriSubEl').textContent='±'+(D.hijriAdj||0)+' দিন';
+  const pp=document.getElementById('profilePicEl');
+  pp.innerHTML=D.photo?`<img src="${D.photo}">`:'👤';
+}
+
+function renderCardLabels(){
+  const icons=['📈','🏦','💵','📉','🏠','🏧'];
+  D.cardLabels.forEach((l,i)=>{
+    const id=i+1;
+    const el=document.getElementById('lbl'+id);const els=document.getElementById('lbl'+id+'s');
+    if(el)el.textContent=icons[i]+' '+l;if(els)els.textContent=l;
+  });
+}
+
+function renderDash(){
+  const txs=getMonthTx();let income=0,expense=0;
+  txs.forEach(t=>{if(t.type==='income')income+=t.amount;if(t.type==='expense')expense+=t.amount;});
+  const nogod=D.wallets.filter(w=>w.type==='nogod').reduce((s,w)=>s+w.balance,0);
+  const ghoroiya=D.wallets.filter(w=>w.type==='ghoroiya').reduce((s,w)=>s+w.balance,0);
+  const bankW=D.wallets.filter(w=>w.type==='wallet').reduce((s,w)=>s+w.balance,0);
+  const shonchoyT=D.shonchoy.reduce((s,sh)=>s+sh.balance,0);
+  const joma=nogod+ghoroiya+bankW+shonchoyT;
+  const loanGiven=D.loans.given.filter(l=>!l.paid).reduce((s,l)=>s+l.amount,0);
+  const loanTaken=D.loans.taken.filter(l=>!l.paid).reduce((s,l)=>s+l.amount,0);
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=fmt(v);};
+  set('d-income',income);set('d-joma',joma);set('d-nogod',nogod);set('d-expense',expense);set('d-ghoroiya',ghoroiya);set('d-bankwallet',bankW);set('d-nibo',loanGiven);set('d-dibo',loanTaken);
+}
+
+function txHTML(t){
+  const w=D.wallets.find(x=>x.id===t.walletId);
+  let cat='',icon='💰',cls=t.type,pre='';
+  if(t.type==='income'){const c=D.cats.income.find(x=>x.id===t.catId);cat=c?c.icon+' '+c.name:'আয়';icon='📈';pre='+';}
+  else if(t.type==='expense'){const c=D.cats.expense.find(x=>x.id===t.catId);cat=c?c.icon+' '+c.name:'খরচ';icon='📉';pre='-';}
+  else{const tw=D.wallets.find(x=>x.id===t.toWalletId);cat='→ '+(tw?tw.name:'');icon='🔄';}
+  const d=new Date(t.date);
+  return `<div class="tx-item"><div class="tx-left"><div class="tx-icon ${t.type}">${icon}</div><div><div class="tx-name">${t.note||cat}</div><div class="tx-cat">${w?w.name:''} · ${toBN(d.getDate())} ${BNM[d.getMonth()]}</div></div></div><div><div class="tx-amt ${cls}">${pre}${fmt(t.amount)}</div></div></div>`;
+}
+
+function renderTx(){
+  const mtxs=getMonthTx();
+  const r=document.getElementById('recentTx');r.innerHTML=mtxs.length?mtxs.slice(0,2).map(txHTML).join(''):'<div class="empty"><div class="e-icon">📭</div><p>কোনো লেনদেন নেই<br>+ বাটন চেপে শুরু করুন</p></div>';
+  const t=document.getElementById('todayTx');const today=getTodayTx();t.innerHTML=today.length?today.map(txHTML).join(''):'<div class="empty"><p>আজ কোনো লেনদেন নেই</p></div>';
+  const bw=document.getElementById('bankWalletTx');const bwTxs=mtxs.filter(t=>D.wallets.find(w=>w.id===t.walletId&&w.type==='wallet'));bw.innerHTML=bwTxs.length?bwTxs.map(txHTML).join(''):'<div class="empty"><div class="e-icon">📭</div><p>ব্যাংক ওয়ালেটে কোনো লেনদেন নেই</p></div>';
+}
+
+function wCardHTML(w){
+  const extra=w.type==='somiti'?`<button onclick="matureShonchoy(${w.id})" style="margin-top:6px;padding:3px 10px;border:1px solid var(--primary);border-radius:7px;background:none;color:var(--primary);font-family:var(--font);font-size:.72rem;cursor:pointer;">✓ ম্যাচিউর/ভাঙুন</button>`:'';
+  return `<div class="w-card"><div class="w-left"><div class="w-icon">${w.icon}</div><div><div class="w-name">${w.name}</div><div class="w-sub">${w.type==='nogod'?'নগদ ক্যাশ':w.type==='ghoroiya'?'ঘরোয়া ব্যাংক':w.type==='somiti'?'সমিতি':'ওয়ালেট'}</div>${extra}</div></div><div class="w-bal ${w.balance<0?'neg':''}">${fmt(w.balance)}</div></div>`;
+}
+
+function renderWallets(){
+  const ws=[...D.wallets].sort((a,b)=>b.balance-a.balance);
+  document.getElementById('swWalletList').innerHTML=ws.map(wCardHTML).join('')||'<div class="empty"><p>কোনো ওয়ালেট নেই</p></div>';
+}
+
+function renderShonchoy(){
+  const sh=[...D.shonchoy].sort((a,b)=>b.balance-a.balance);
+  const html=sh.map(s=>`<div class="w-card"><div class="w-left"><div class="w-icon">${s.icon}</div><div><div class="w-name">${s.name}</div><div class="w-sub">${s.type==='somiti'?'সমিতি':'সঞ্চয়'}</div>${s.type==='somiti'?`<button onclick="matureShonchoy(${s.id})" style="margin-top:4px;padding:3px 10px;border:1px solid var(--primary);border-radius:7px;background:none;color:var(--primary);font-family:var(--font);font-size:.72rem;cursor:pointer;">✓ ম্যাচিউর/ভাঙুন</button>`:''}</div></div><div class="w-bal">${fmt(s.balance)}</div></div>`).join('');
+  ['spShonchoyList','swShonchoyList'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html||'<div class="empty"><div class="e-icon">💰</div><p>কোনো সঞ্চয় নেই</p></div>';});
+}
+
+function matureShonchoy(id){
+  const sh=D.shonchoy.find(s=>s.id===id);
+  if(!sh)return;
+  if(!confirm(`"${sh.name}" ম্যাচিউর হয়েছে? ${fmt(sh.balance)} মূল আয়ে যোগ হবে।`))return;
+  D.transactions.push({id:Date.now(),type:'income',amount:sh.balance,walletId:10,catId:D.cats.income[D.cats.income.length-1].id,note:sh.name+' ম্যাচিউর',date:new Date().toISOString().split('T')[0]});
+  D.wallets.find(w=>w.id===10).balance+=sh.balance;
+  D.shonchoy=D.shonchoy.filter(s=>s.id!==id);
+  save();renderAll();alert('সফলভাবে আয়ে যোগ হয়েছে!');
+}
+
+function loanHTML(l,type){
+  const cls=type==='taken'?'taken':'given';const pre=type==='taken'?'-':'+';
+  const person=type==='taken'?l.from+' থেকে নিয়েছি':l.to+' কে দিয়েছি';
+  return `<div class="loan-item ${l.paid?'paid':''}"><div class="loan-top"><div class="loan-name">${person}</div><div class="loan-amt ${cls}">${pre}${fmt(l.amount)}</div></div><div class="loan-sub">${l.note||''} · ${l.date}</div>${!l.paid?`<button class="loan-pay-btn" onclick="markPaid('${type}',${l.id})">${type==='taken'?'পরিশোধ করেছি ✓':'ফেরত পেয়েছি ✓'}</button>`:'<div style="font-size:.7rem;color:var(--muted);margin-top:4px">✓ সম্পন্ন</div>'}</div>`;
+}
+
+function renderLoans(){
+  const tH=D.loans.taken.length?[...D.loans.taken].sort((a,b)=>a.paid-b.paid).map(l=>loanHTML(l,'taken')).join(''):'<div class="empty"><div class="e-icon">📥</div><p>কোনো ঋণ নেই</p></div>';
+  const gH=D.loans.given.length?[...D.loans.given].sort((a,b)=>a.paid-b.paid).map(l=>loanHTML(l,'given')).join(''):'<div class="empty"><div class="e-icon">📤</div><p>কোনো ঋণ নেই</p></div>';
+  ['spLoanTaken','swLoanTaken'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=tH;});
+  ['spLoanGiven','swLoanGiven'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=gH;});
+}
+
+function markPaid(type,id){const l=D.loans[type].find(x=>x.id===id);if(l){l.paid=true;save();renderAll();}}
+
+function renderWalletSummary(){
+  const txs=getMonthTx();let income=0,expense=0;
+  txs.forEach(t=>{if(t.type==='income')income+=t.amount;if(t.type==='expense')expense+=t.amount;});
+  const nogod=D.wallets.filter(w=>w.type==='nogod').reduce((s,w)=>s+w.balance,0);
+  const ghoroiya=D.wallets.filter(w=>w.type==='ghoroiya').reduce((s,w)=>s+w.balance,0);
+  const bankW=D.wallets.filter(w=>w.type==='wallet').reduce((s,w)=>s+w.balance,0);
+  const shonchoyT=D.shonchoy.reduce((s,sh)=>s+sh.balance,0);
+  const total=nogod+ghoroiya+bankW+shonchoyT;
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=fmt(v);};
+  set('ws-income',income);set('ws-expense',expense);set('ws-nogod',nogod);set('ws-ghoroiya',ghoroiya);set('ws-bank',bankW);set('ws-shonchoy',shonchoyT);set('ws-total',total);
+}
+
+// ===== ZAKAT =====
+function renderZakat(){
+  const nogod=D.wallets.filter(w=>w.type==='nogod').reduce((s,w)=>s+w.balance,0);
+  const bankW=D.wallets.filter(w=>w.type==='wallet').reduce((s,w)=>s+w.balance,0);
+  const somiti=D.shonchoy.filter(s=>s.type==='somiti').reduce((s,sh)=>s+sh.balance,0);
+  const total=nogod+bankW+somiti;
+  const zakat=total*0.025;
+  if(!D.zakat)D.zakat={paid:0,history:[],year:new Date().getFullYear()};
+  const remaining=Math.max(0,zakat-D.zakat.paid);
+  document.getElementById('zakatTotal').textContent=fmt(total);
+  document.getElementById('zakatAmount').textContent=fmt(zakat);
+  document.getElementById('zakatPaid').textContent=fmt(D.zakat.paid);
+  document.getElementById('zakatRemaining').textContent=fmt(remaining);
+  const zh=document.getElementById('zakatHistory');
+  zh.innerHTML=(D.zakat.history||[]).map(h=>`<div class="history-item"><span>${h.date} — ${fmt(h.amount)}</span><span style="color:var(--muted);font-size:.72rem">${h.wallet}</span></div>`).join('')||'<div class="empty"><p>এখনো কোনো পরিশোধ নেই</p></div>';
+}
+
+function fillZakatWallet(){
+  const el=document.getElementById('zakatPayWallet');if(!el)return;
+  el.innerHTML=D.wallets.map(w=>`<option value="${w.id}">${w.icon} ${w.name} (${fmt(w.balance)})</option>`).join('');
+}
+
+function payZakat(){
+  const amt=parseFloat(document.getElementById('zakatPayAmt').value);
+  if(!amt||amt<=0){alert('পরিমাণ দিন');return;}
+  const wid=parseInt(document.getElementById('zakatPayWallet').value);
+  const w=D.wallets.find(x=>x.id===wid);
+  if(!w){alert('ওয়ালেট নির্বাচন করুন');return;}
+  w.balance-=amt;
+  if(!D.zakat)D.zakat={paid:0,history:[],year:new Date().getFullYear()};
+  D.zakat.paid+=amt;
+  D.zakat.history.unshift({date:new Date().toISOString().split('T')[0],amount:amt,wallet:w.name});
+  D.transactions.push({id:Date.now(),type:'expense',amount:amt,walletId:wid,catId:D.cats.expense[D.cats.expense.length-1].id,note:'যাকাত পরিশোধ',date:new Date().toISOString().split('T')[0]});
+  document.getElementById('zakatPayAmt').value='';
+  save();renderZakat();renderAll();alert('যাকাত পরিশোধ সম্পন্ন!');
+}
+
+function resetZakat(){
+  if(!confirm('নতুন বছরের যাকাত হিসাব শুরু করবেন?'))return;
+  D.zakat={paid:0,history:[],year:new Date().getFullYear()};
+  save();renderZakat();
+}
+
+// ===== ADD TX =====
+let curTT='income';
+function openAddTx(){
+  curTT='income';
+  document.querySelectorAll('.m-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.m-tab.income').classList.add('active');
+  document.getElementById('txToWG').style.display='none';
+  document.getElementById('txCatG').style.display='block';
+  fillWalSel();fillCatSel('income');
+  document.getElementById('txDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('txAmt').value='';document.getElementById('txNote').value='';
+  document.getElementById('txModal').classList.add('open');
+}
+function setTT(type,el){
+  curTT=type;document.querySelectorAll('.m-tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');
+  document.getElementById('txToWG').style.display=type==='transfer'?'block':'none';
+  document.getElementById('txCatG').style.display=type==='transfer'?'none':'block';
+  if(type!=='transfer')fillCatSel(type);
+}
+function fillWalSel(){const o=D.wallets.map(w=>`<option value="${w.id}">${w.icon} ${w.name}</option>`).join('');document.getElementById('txWallet').innerHTML=o;document.getElementById('txToWallet').innerHTML=o;}
+function fillCatSel(type){document.getElementById('txCat').innerHTML=D.cats[type].map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');}
+function saveTx(){
+  const amt=parseFloat(document.getElementById('txAmt').value);if(!amt||amt<=0){alert('পরিমাণ দিন');return;}
+  const wid=parseInt(document.getElementById('txWallet').value);const w=D.wallets.find(x=>x.id===wid);if(!w)return;
+  const tx={id:Date.now(),type:curTT,amount:amt,walletId:wid,catId:parseInt(document.getElementById('txCat').value),note:document.getElementById('txNote').value,date:document.getElementById('txDate').value};
+  if(curTT==='income')w.balance+=amt;
+  else if(curTT==='expense')w.balance-=amt;
+  else{const twid=parseInt(document.getElementById('txToWallet').value);if(twid===wid){alert('একই ওয়ালেটে ট্রান্সফার সম্ভব নয়');return;}const tw=D.wallets.find(x=>x.id===twid);w.balance-=amt;tw.balance+=amt;tx.toWalletId=twid;}
+  D.transactions.push(tx);save();closeMod('txModal');renderAll();
+}
+
+// ===== WALLET/SHONCHOY =====
+function openAddWallet(){document.getElementById('nwName').value='';document.getElementById('nwBal').value='';document.getElementById('walletModal').classList.add('open');}
+function saveWallet(){const name=document.getElementById('nwName').value.trim();if(!name){alert('নাম দিন');return;}D.wallets.push({id:Date.now(),name,icon:document.getElementById('nwIcon').value,balance:parseFloat(document.getElementById('nwBal').value)||0,type:'wallet'});save();closeMini('walletModal');renderAll();}
+function openAddShonchoy(){document.getElementById('nsName').value='';document.getElementById('nsBal').value='';document.getElementById('shonchoyModal').classList.add('open');}
+function saveShonchoy(){const name=document.getElementById('nsName').value.trim();if(!name){alert('নাম দিন');return;}D.shonchoy.push({id:Date.now(),name,icon:document.getElementById('nsIcon').value,balance:parseFloat(document.getElementById('nsBal').value)||0,type:document.getElementById('nsType').value});save();closeMini('shonchoyModal');renderAll();}
+
+// ===== LOANS =====
+function openLoan(type){document.getElementById('loanType').value=type;document.getElementById('loanTitle').textContent=type==='taken'?'📥 ঋণ গ্রহণ':'📤 ঋণ প্রদান';document.getElementById('loanPersonLbl').textContent=type==='taken'?'কার কাছ থেকে?':'কাকে দিয়েছেন?';document.getElementById('loanPerson').value='';document.getElementById('loanAmt').value='';document.getElementById('loanNote').value='';document.getElementById('loanDate').value=new Date().toISOString().split('T')[0];document.getElementById('loanModal').classList.add('open');}
+function saveLoan(){const type=document.getElementById('loanType').value;const person=document.getElementById('loanPerson').value.trim();const amt=parseFloat(document.getElementById('loanAmt').value);if(!person||!amt){alert('নাম ও পরিমাণ দিন');return;}const loan={id:Date.now(),amount:amt,note:document.getElementById('loanNote').value,date:document.getElementById('loanDate').value,paid:false};if(type==='taken')loan.from=person;else loan.to=person;D.loans[type].push(loan);save();closeMini('loanModal');renderAll();}
+
+// ===== SETTINGS =====
+function openMini(id){document.getElementById(id).classList.add('open');}
+function saveName(){D.name=document.getElementById('nameInput').value.trim();save();closeMini('nameModal');renderAll();}
+function handlePhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{D.photo=ev.target.result;save();renderAll();};r.readAsDataURL(f);}
+function savePin(){const p1=document.getElementById('pinIn1').value,p2=document.getElementById('pinIn2').value;if(p1.length!==4){alert('৪ সংখ্যার পিন দিন');return;}if(p1!==p2){alert('পিন মিলছে না');return;}D.pin=p1;save();closeMini('pinModal');alert('পিন সংরক্ষিত ✓');renderAll();}
+function removePin(){if(confirm('পিন মুছবেন?')){D.pin='';save();renderAll();}}
+function saveHijri(){D.hijriAdj=parseInt(document.getElementById('hijriAdj').value)||0;save();closeMini('hijriModal');setHeaderDate();}
+function editLbl(i){const v=prompt('নতুন নাম:',D.cardLabels[i]);if(v&&v.trim()){D.cardLabels[i]=v.trim();save();renderCardLabels();}}
+function openCatMgr(type){const v=prompt((type==='income'?'আয়ের উৎস':'খরচের খাত')+' — নতুন নাম:');if(v&&v.trim()){D.cats[type].push({id:Date.now(),name:v.trim(),icon:'📌'});save();renderAll();}}
+function setFont(f){document.documentElement.style.setProperty('--font',"'"+f+"',sans-serif");}
+function setColor(c,cd){document.documentElement.style.setProperty('--primary',c);document.documentElement.style.setProperty('--primary-dark',cd);}
+function clearAllData(){if(confirm('সব ডেটা মুছবেন?')){D.transactions=[];D.wallets.forEach(w=>w.balance=0);D.shonchoy=[];D.loans={taken:[],given:[]};D.zakat={paid:0,history:[],year:new Date().getFullYear()};save();renderAll();}}
+
+// ===== CALCULATOR =====
+let cExpr='',cLast='০';
+function cf(v){
+  if(v==='AC'){cExpr='';cLast='০';}
+  else if(v==='del'){cExpr=cExpr.slice(0,-1);cLast=cExpr||'০';}
+  else if(v==='='){
+    try{
+      const res=Function('"use strict";return ('+cExpr+')')();
+      const r=parseFloat(res.toFixed(8));
+      D.calcHistory.unshift({expr:cExpr,result:r,date:new Date().toISOString().split('T')[0]});
+      if(D.calcHistory.length>50)D.calcHistory.pop();
+      save();cLast=String(r);cExpr='';renderCalcHistory();
+    }catch(e){cLast='ভুল';}
+  }
+  else if(v==='%'){try{cLast=String(parseFloat(cExpr)/100);cExpr=cLast;}catch(e){}}
+  else{cExpr+=v;cLast=cExpr;}
+  document.getElementById('calcExpr').textContent=cExpr;
+  document.getElementById('calcResult').textContent=cLast;
+}
+function renderCalcHistory(){
+  const el=document.getElementById('calcHistoryList');if(!el)return;
+  el.innerHTML=D.calcHistory.map((h,i)=>`<div class="history-item"><span>${h.expr} = ${h.result}</span><button class="history-del" onclick="delCalcHistory(${i})">✕</button></div>`).join('')||'<div class="empty"><p>কোনো হিসাব নেই</p></div>';
+}
+function delCalcHistory(i){D.calcHistory.splice(i,1);save();renderCalcHistory();}
+
+// ===== TIME =====
+function calcTime(){
+  const t1=document.getElementById('t1').value,t2=document.getElementById('t2').value;
+  if(!t1||!t2){alert('দুটো সময় দিন');return;}
+  const[h1,m1]=t1.split(':').map(Number),[h2,m2]=t2.split(':').map(Number);
+  let diff=(h2*60+m2)-(h1*60+m1);if(diff<0)diff+=1440;
+  document.getElementById('timeResult').textContent=Math.floor(diff/60)+' ঘণ্টা '+(diff%60)+' মিনিট';
+}
+
+// ===== CURRENCY =====
+const RATES={USD:110,SAR:29,AED:30,EUR:120,GBP:140,INR:1.32,MYR:23,SGD:82,QAR:30,KWD:358};
+async function convertCurrency(){
+  const amt=parseFloat(document.getElementById('curAmt').value),cur=document.getElementById('curFrom').value;
+  if(!amt){alert('পরিমাণ দিন');return;}
+  let rate=RATES[cur]||1;
+  try{const r=await fetch('https://api.exchangerate-api.com/v4/latest/'+cur);const data=await r.json();if(data.rates&&data.rates.BDT)rate=data.rates.BDT;}catch(e){}
+  document.getElementById('currencyResult').textContent=amt+' '+cur+' = '+(amt*rate).toFixed(2)+' ৳';
+}
+
+// ===== AGE/DAY CALC =====
+function calcAge(doSave){
+  const d1=new Date(document.getElementById('ageD1').value);
+  const d2val=document.getElementById('ageD2').value;
+  const d2=d2val?new Date(d2val):new Date();
+  if(!document.getElementById('ageD1').value){alert('তারিখ দিন');return;}
+  const days=Math.floor(Math.abs(d2-d1)/(1000*60*60*24));
+  const y=Math.floor(days/365),m=Math.floor((days%365)/30),d=days%30;
+  const result=y+' বছর '+m+' মাস '+d+' দিন (মোট '+days+' দিন)';
+  document.getElementById('ageResult').textContent=result;
+  if(doSave){
+    const note=document.getElementById('ageNote').value||'হিসাব';
+    D.ageHistory.unshift({note,result,date:new Date().toISOString().split('T')[0],from:document.getElementById('ageD1').value,to:d2val||'আজ'});
+    save();renderAgeHistory();alert('সংরক্ষিত হয়েছে ✓');
+  }
+}
+function renderAgeHistory(){
+  const el=document.getElementById('ageHistoryList');if(!el)return;
+  el.innerHTML=(D.ageHistory||[]).map((h,i)=>`<div class="history-item" style="flex-direction:column;align-items:flex-start;gap:3px"><div style="display:flex;justify-content:space-between;width:100%"><span style="font-weight:600">${h.note}</span><button class="history-del" onclick="delAgeHistory(${i})">✕</button></div><span style="font-size:.75rem;color:var(--primary)">${h.result}</span><span style="font-size:.68rem;color:var(--muted)">${h.from} → ${h.to}</span></div>`).join('')||'<div class="empty"><p>কোনো সংরক্ষিত হিসাব নেই</p></div>';
+}
+function delAgeHistory(i){D.ageHistory.splice(i,1);save();renderAgeHistory();}
+
+// ===== MODALS =====
+function closeMod(id){document.getElementById(id).classList.remove('open');}
+function closeMini(id){document.getElementById(id).classList.remove('open');}
+
+// ===== INIT =====
+setHeaderDate();
+document.getElementById('monthLabel').textContent=BNM[curMonth]+' '+toBN(curYear);
+setInterval(updateClock,1000);updateClock();
+renderCalcHistory();
+renderAgeHistory();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+initLock();
+</script>
+</body>
+</html>
